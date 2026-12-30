@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>毛概手机刷题版（91题）</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --sub: #6b7280;
+    --border: #e5e7eb;
+    --primary: #c81e1e;
+    --primary-soft: #fef2f2;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --err: #b91c1c;
+    --err-bg: #fee2e2;
+    --shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  [data-theme="dark"] {
+    --bg: #111827;
+    --card: #1f2937;
+    --text: #f3f4f6;
+    --sub: #9ca3af;
+    --border: #374151;
+    --primary: #ef4444;
+    --primary-soft: #3b1818;
+    --ok: #4ade80;
+    --ok-bg: #14532d;
+    --err: #f87171;
+    --err-bg: #450a0a;
+    --shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding-bottom: 90px;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px 10px;
+  }
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .icon-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .chip-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 16px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .chip-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .controls::-webkit-scrollbar { display: none; }
+  select {
+    flex: 1;
+    min-width: 140px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .progress-wrap {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  main {
+    max-width: 680px;
+    margin: 14px auto;
+    padding: 0 14px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .tag {
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .tag-gray {
+    background: var(--bg);
+    color: var(--sub);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 8px 0 16px;
+    line-height: 1.65;
+  }
+  .opts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .opt {
+    width: 100%;
+    text-align: left;
+    padding: 14px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .opt:active { transform: scale(0.99); }
+  .opt.correct {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+    color: var(--ok);
+    font-weight: 600;
+  }
+  .opt.wrong {
+    border-color: var(--err);
+    background: var(--err-bg);
+    color: var(--err);
+    font-weight: 600;
+  }
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--ok-bg); color: var(--ok); }
+  .feedback.err { background: var(--err-bg); color: var(--err); }
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    z-index: 20;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 12px 0;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .nav-btn.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .nav-btn:disabled { opacity: 0.4; }
+  .sheet-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    z-index: 30;
+    align-items: flex-end;
+  }
+  .sheet-overlay.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-height: 75vh;
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .grid-item {
+    padding: 10px 0;
+    text-align: center;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .grid-item.cur { border: 2px solid var(--primary); font-weight: 700; }
+  .grid-item.done-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .grid-item.done-err { background: var(--err-bg); color: var(--err); border-color: var(--err); }
+  .empty {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--sub);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top-row">
+    <div class="title">毛概刷题 · 手机版</div>
+    <div class="icon-btns">
+      <button class="chip-btn" id="studyBtn" onclick="toggleStudy()">背题</button>
+      <button class="chip-btn" id="wrongBtn" onclick="toggleWrongMode()">错题(<span id="wrongCount">0</span>)</button>
+      <button class="chip-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+    </div>
+  </div>
+  <div class="controls">
+    <select id="chapterSel" onchange="applyFilter()">
+      <option value="ALL">全部章节（91题）</option>
+      <option value="导论">导论（6题）</option>
+      <option value="第一章">第一章 毛泽东思想（11题）</option>
+      <option value="第二章">第二章 新民主主义革命（17题）</option>
+      <option value="第三章">第三章 社会主义改造（12题）</option>
+      <option value="第四章">第四章 初步探索（6题）</option>
+      <option value="第五章">第五章 理论体系形成（7题）</option>
+      <option value="第六章">第六章 邓小平理论（14题）</option>
+      <option value="第七章">第七章 “三个代表”（9题）</option>
+      <option value="第八章">第八章 科学发展观（9题）</option>
+    </select>
+    <button class="chip-btn" id="shuffleBtn" onclick="toggleShuffle()">随机</button>
+    <button class="chip-btn" id="dedupBtn" onclick="toggleDedup()">去重</button>
+    <button class="chip-btn" onclick="openSheet()">答题卡</button>
+  </div>
+  <div class="progress-wrap">
+    <span id="idxText">0/0</span>
+    <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    <span id="accText">正确率 0%</span>
+  </div>
+</header>
+
+<main id="mainArea"></main>
+
+<div class="bottom-nav">
+  <button class="nav-btn" id="prevBtn" onclick="move(-1)">上一题</button>
+  <button class="nav-btn primary" id="nextBtn" onclick="move(1)">下一题</button>
+</div>
+
+<div class="sheet-overlay" id="sheetOverlay" onclick="if(event.target===this) closeSheet()">
+  <div class="sheet">
+    <div class="top-row">
+      <strong>答题卡</strong>
+      <div class="icon-btns">
+        <button class="chip-btn" onclick="resetProgress()">清空记录</button>
+        <button class="chip-btn" onclick="closeSheet()">关闭</button>
+      </div>
+    </div>
+    <div class="grid" id="sheetGrid"></div>
+  </div>
+</div>
+
+<script>
+const ALL_Q = [{"id": 1, "orig": "原1", "ch": "导论", "chName": "导论 马克思主义中国化时代化的历史进程与理论成果", "sec": "一、二、马克思主义中国化时代化的提出与内涵", "q": "“毛泽东思想和中国特色社会主义理论体系概论”课程教材的主线是（    ）。", "opts": ["A. 马克思主义中国化时代化", "B. 理论联系实际", "C. 革命、建设和改革", "D. 马克思列宁主义"], "ans": "A"}, {"id": 2, "orig": "原2", "ch": "导论", "chName": "导论 马克思主义中国化时代化的历史进程与理论成果", "sec": "一、二、马克思主义中国化时代化的提出与内涵", "q": "以下关于“马克思主义中国化时代化”的说法中，错误的是（    ）。", "opts": ["A. 马克思的整个世界观，不是教义，而是方法", "B. 推进马克思主义中国化是解决中国实际问题的客观需要", "C. 推进马克思主义中国化是马克思主义理论本身发展的内在要求", "D. 没有具体的马克思主义，只有抽象的马克思主义"], "ans": "D"}, {"id": 3, "orig": "原89", "ch": "导论", "chName": "导论 马克思主义中国化时代化的历史进程与理论成果", "sec": "一、二、马克思主义中国化时代化的提出与内涵", "q": "以下关于“马克思主义中国化时代化”科学内涵的说法，错误的是（    ）。", "opts": ["A. 把马克思主义基本原理同中国具体实际相结合、同中华优秀传统文化相结合", "B. 运用马克思主义的立场、观点、方法，观察时代、把握时代、引领时代，解决中国革命、建设、改革中的实际问题", "C. 总结和提炼中国革命、建设、改革的实践经验并将其上升为理论，不断丰富和发展马克思主义的理论宝库，赋予马克思主义以新的时代内涵", "D. 坚持国际主义传统，不应强调民族特色、风格和气派"], "ans": "D"}, {"id": 4, "orig": "原90", "ch": "导论", "chName": "导论 马克思主义中国化时代化的历史进程与理论成果", "sec": "三、马克思主义中国化时代化的历史进程", "q": "从党的十一届三中全会到十八大，中国共产党团结带领中国人民，解放思想、锐意进取，创造了改革开放和社会主义现代化建设的伟大成就，推进了中华民族从站起来到富起来的伟大飞跃，为实现中华民族伟大复兴（    ）。", "opts": ["A. 奠定了根本政治前提和制度基础", "B. 提供了更为完善的制度保证、更为坚实的物质基础、更为主动的精神力量", "C. 创造了根本社会条件", "D. 提供了充满新的活力的体制保证和快速发展的物质条件"], "ans": "D"}, {"id": 5, "orig": "原3", "ch": "导论", "chName": "导论 马克思主义中国化时代化的历史进程与理论成果", "sec": "四、马克思主义中国化时代化理论成果及其关系", "q": "马克思主义中国化时代化的理论成果是一脉相承又与时俱进的关系，以下说法对这一关系理解错误的是（    ）。", "opts": ["A. 党的十八大提出了“中国特色社会主义理论体系”的科学概念，把邓小平理论、“三个代表”重要思想以及科学发展观等重大战略思想一道作为中国特色社会主义理论体系的组成部分", "B. 毛泽东思想所蕴含的马克思主义的立场、观点和方法，为中国特色社会主义理论体系提供了基本遵循", "C. 中国特色社会主义理论体系在新的历史条件下进一步丰富和发展了毛泽东思想", "D. 毛泽东思想和中国特色社会主义理论体系，都是马克思列宁主义在中国的运用和发展"], "ans": "A"}, {"id": 6, "orig": "原4", "ch": "导论", "chName": "导论 马克思主义中国化时代化的历史进程与理论成果", "sec": "四、马克思主义中国化时代化理论成果及其关系", "q": "（    ）是贯穿于毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观和习近平新时代中国特色社会主义思想的精髓。", "opts": ["A. 实事求是", "B. 解放思想", "C. 群众路线", "D. 求真务实"], "ans": "A"}, {"id": 7, "orig": "原5", "ch": "第一章", "chName": "第一章 毛泽东思想及其历史地位", "sec": "第一节 毛泽东思想的形成和发展", "q": "（    ），世界进入帝国主义和无产阶级革命时代，战争与革命成为时代主题。", "opts": ["A. 18世纪末19世纪初", "B. 19世纪末20世纪初", "C. 19世纪中叶", "D. 20世纪中叶"], "ans": "B"}, {"id": 8, "orig": "原6", "ch": "第一章", "chName": "第一章 毛泽东思想及其历史地位", "sec": "第一节 毛泽东思想的形成和发展", "q": "（    ）开辟了世界无产阶级社会主义革命的新时代。", "opts": ["A. 五四运动的爆发", "B. 新文化运动的兴起", "C. 俄国十月革命的胜利", "D. 马克思主义的传播"], "ans": "C"}, {"id": 9, "orig": "原7", "ch": "第一章", "chName": "第一章 毛泽东思想及其历史地位", "sec": "第一节 毛泽东思想的形成和发展", "q": "第一次国内革命战争时期，毛泽东在（    ）等著作中，提出了新民主主义革命的基本思想。", "opts": ["A. 《中国社会各阶级的分析》和《湖南农民运动考察报告》", "B. 《新民主主义论》和《中国社会各阶级的分析》", "C. 《新民主主义论》和《井冈山的斗争》", "D. 《中国社会各阶级的分析》和《井冈山的斗争》"], "ans": "A"}, {"id": 10, "orig": "原8", "ch": "第一章", "chName": "第一章 毛泽东思想及其历史地位", "sec": "第一节 毛泽东思想的形成和发展", "q": "中国共产党确立毛泽东思想为党的指导思想的会议是（    ）。", "opts": ["A. 遵义会议", "B. 瓦窑堡会议", "C. 中共六届六中全会", "D. 中共七大"], "ans": "D"}, {"id": 11, "orig": "原9", "ch": "第一章", "chName": "第一章 毛泽东思想及其历史地位", "sec": "第二节 毛泽东思想的主要内容和活的灵魂", "q": "毛泽东规定了党对军队绝对领导的原则，强调了（    ）是人民军队的唯一宗旨。", "opts": ["A. 全心全意为人民服务", "B. 能打胜仗", "C. 作风优良", "D. 党指挥枪"], "ans": "A"}, {"id": 12, "orig": "原10", "ch": "第一章", "chName": "第一章 毛泽东思想及其历史地位", "sec": "第二节 毛泽东思想的主要内容和活的灵魂", "q": "毛泽东指出，政策和策略是党的生命，必须根据政治形势、阶级关系和实际情况及其变化制定党的政策，把原则性和灵活性结合起来。无产阶级及其政党要实现自己对同盟者的领导，必须具备的条件中不包括（    ）。", "opts": ["A. 率领被领导者向着共同的敌人作坚决斗争并取得胜利", "B. 必须时刻防范被领导者", "C. 对被领导者给以物质利益，至少不损害其利益", "D. 对被领导者给以物质利益的同时给以政治教育"], "ans": "B"}, {"id": 13, "orig": "原11", "ch": "第一章", "chName": "第一章 毛泽东思想及其历史地位", "sec": "第二节 毛泽东思想的主要内容和活的灵魂", "q": "毛泽东提出，（    ）是经济工作和其他一切工作的生命线。", "opts": ["A. 思想政治工作", "B. 统一战线工作", "C. 武装斗争", "D. 群众工作"], "ans": "A"}, {"id": 14, "orig": "原12", "ch": "第一章", "chName": "第一章 毛泽东思想及其历史地位", "sec": "第二节 毛泽东思想的主要内容和活的灵魂", "q": "毛泽东指出，三大优良作风是中国共产党人区别于其他任何政党的显著标志，这三大作风不包括（    ）。", "opts": ["A. 艰苦奋斗的作风", "B. 理论和实践相结合的作风", "C. 和人民群众紧密地联系在一起的作风", "D. 自我批评的作风"], "ans": "A"}, {"id": 15, "orig": "原13", "ch": "第一章", "chName": "第一章 毛泽东思想及其历史地位", "sec": "第二节 毛泽东思想的主要内容和活的灵魂", "q": "毛泽东特别注重从（    ）建党。", "opts": ["A. 政治上", "B. 思想上", "C. 组织上", "D. 作风上"], "ans": "B"}, {"id": 16, "orig": "原14", "ch": "第一章", "chName": "第一章 毛泽东思想及其历史地位", "sec": "第二节 毛泽东思想的主要内容和活的灵魂", "q": "1981年党的十一届六中全会通过的《中国共产党中央委员会关于建国以来党的若干历史问题的决议》中指出：毛泽东思想活的灵魂有三个基本方面，下面不属于毛泽东思想活的灵魂的是（    ）。", "opts": ["A. 实事求是", "B. 群众路线", "C. 独立自主", "D. 统一战线"], "ans": "D"}, {"id": 17, "orig": "原15", "ch": "第一章", "chName": "第一章 毛泽东思想及其历史地位", "sec": "第三节 毛泽东思想的历史地位", "q": "以下对毛泽东和毛泽东思想的评价中，错误的是（    ）。", "opts": ["A. 毛泽东思想为中国特色社会主义理论体系的形成奠定了理论基础", "B. 毛泽东是伟大的马克思主义者、伟大的无产阶级革命家、战略家和理论家", "C. 毛泽东的思想是被实践证明了的关于中国革命和建设的正确的理论原则和经验总结", "D. 毛泽东的功绩是第一位的，错误是第二位的"], "ans": "C"}, {"id": 18, "orig": "原16", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第一节 新民主主义革命理论形成的依据", "q": "不了解（    ），便不可能提出符合中国实际的革命理论，也就无法正确领导中国革命。", "opts": ["A. 近代中国国情和中国革命的时代特征", "B. 中国的社会性质和发展状态", "C. 中国的阶级构成和力量分布", "D. 近代中国的特点和人民的要求"], "ans": "A"}, {"id": 19, "orig": "原88", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第一节 新民主主义革命理论形成的依据", "q": "不了解（    ），便不可能提出符合中国实际的革命理论，也就无法正确领导中国革命。（注：与原第16题重复）", "opts": ["A. 近代中国国情和中国革命的时代特征", "B. 中国的社会性质和发展状态", "C. 中国的阶级构成和力量分布", "D. 近代中国的特点和人民的要求"], "ans": "A", "dup": true}, {"id": 20, "orig": "原17", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第一节 新民主主义革命理论形成的依据", "q": "在半殖民地半封建的近代中国，社会矛盾呈现出错综复杂的状况，（    ）是各种矛盾中最主要的矛盾。", "opts": ["A. 地主阶级和农民阶级的矛盾", "B. 工人阶级和资产阶级的矛盾", "C. 封建主义和人民大众的矛盾", "D. 帝国主义和中华民族的矛盾"], "ans": "D"}, {"id": 21, "orig": "原18", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "革命的首要问题是（    ）。", "opts": ["A. 农民问题", "B. 分清敌友", "C. 领导权问题", "D. 政权问题"], "ans": "B"}, {"id": 22, "orig": "原19", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "革命的基本问题是（    ）。", "opts": ["A. 农民问题", "B. 分清敌友", "C. 领导权问题", "D. 政权问题"], "ans": "A"}, {"id": 23, "orig": "原20", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "革命的中心（核心）问题是（    ）。", "opts": ["A. 农民问题", "B. 分清敌友", "C. 领导权问题", "D. 政权问题"], "ans": "C"}, {"id": 24, "orig": "原21", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "革命的根本问题是（    ）。", "opts": ["A. 农民问题", "B. 分清敌友", "C. 领导权问题", "D. 政权问题"], "ans": "D"}, {"id": 25, "orig": "原22", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "以下关于新民主主义革命对象的说法中，错误的是（    ）。", "opts": ["A. 推翻帝国主义的压迫是中国走向独立和富强的前提", "B. 封建地主阶级是帝国主义统治中国和封建军阀实行专制统治的社会基础", "C. 地主阶级是中国经济现代化和政治民主化的主要障碍", "D. 官僚资本主义是帝国主义统治中国的主要社会基础"], "ans": "D"}, {"id": 26, "orig": "原23", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "区别新旧两种不同范畴的民主主义革命的根本标志是（    ）。", "opts": ["A. 中国共产党是否诞生", "B. 革命的领导权是掌握在无产阶级手中还是掌握在资产阶级手中", "C. 无产阶级是否登上历史舞台", "D. 革命的领导权是掌握在资产阶级手中还是掌握在封建地主阶级手中"], "ans": "B"}, {"id": 27, "orig": "原24", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "新民主主义革命不能由民族资产阶级充当领导者，只能和必须由无产阶级及其政党充当领导者。关于此论断之根据的说法中，错误的是（    ）。", "opts": ["A. 民族资产阶级虽然能领导革命取得胜利并建立独立的资产阶级共和国，但无产阶级不同意", "B. 帝国主义不允许中国民族资产阶级建立独立的资产阶级共和国", "C. 中国民族资产阶级具有软弱性和妥协性，它们不愿意也不能够彻底推翻帝国主义和封建主义", "D. 中国无产阶级的强大和革命的彻底性"], "ans": "A"}, {"id": 28, "orig": "原25", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "近代中国的社会性质和中国革命的历史任务，决定了新民主主义革命仍然是（    ）。", "opts": ["A. 小资产阶级革命", "B. 农民阶级革命", "C. 资产阶级民主革命", "D. 无产阶级社会主义革命"], "ans": "C"}, {"id": 29, "orig": "原26", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "中国革命由旧民主主义革命向新民主主义革命转变的标志是（    ）。", "opts": ["A. 俄国十月革命", "B. 中国共产党的成立", "C. 五四运动", "D. 巴黎和会"], "ans": "C"}, {"id": 30, "orig": "原28", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "尽管新民主主义革命与旧民主主义革命在性质上都是资产阶级民主主义革命，但与之相比，新民主主义革命有新的内容和特点。这集中表现在多个方面，但不包括（    ）。", "opts": ["A. 它是新的世界资产阶级民主主义革命的一部分", "B. 革命的领导力量是中国无产阶级及其先锋队", "C. 革命的指导思想是马克思列宁主义", "D. 革命的前途是社会主义而不是资本主义"], "ans": "A"}, {"id": 31, "orig": "原29", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "毛泽东在《中国革命和中国共产党》中论述了民主革命和社会主义革命的关系。他指出：“民主革命是社会主义革命的必要准备，社会主义革命是民主革命的必然趋势。”这两个革命阶段能够有机连接的原因是（    ）。", "opts": ["A. 资本主义道路在中国走不通", "B. 俄国十月革命为中国提供了经验", "C. 民主革命包含了社会主义因素", "D. 中国国情决定中国革命必须分两步走"], "ans": "C"}, {"id": 32, "orig": "原30", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "以下关于新民主主义经济纲领的说法中，错误的是（    ）。", "opts": ["A. 经济纲领提出，要没收官僚资产阶级的垄断资本归新民主主义的国家所有", "B. 经济纲领提出，要没收封建地主阶级的土地归农民所有", "C. 保护民族工商业，包含着新民主主义革命和社会主义革命的双重性质", "D. 在新民主主义条件下保护民族工商业，发展资本主义，是由中国落后的生产力和新民主主义革命的性质所决定的"], "ans": "C"}, {"id": 33, "orig": "原31", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第二节 新民主主义革命的总路线和基本纲领", "q": "以下关于新民主主义文化纲领的说法中，错误的是（    ）。", "opts": ["A. 新民主主义文化是民族的，就其内容说是具有鲜明的民族风格、民族形式和民族特色，要有中国作风和中国气派", "B. 新民主主义文化是人民大众的文化，也就是民主的文化", "C. 新民主主义文化是无产阶级领导的人民大众的反帝反封建的文化", "D. 新民主主义文化是民族的科学的大众的文化"], "ans": "A"}, {"id": 34, "orig": "原27", "ch": "第二章", "chName": "第二章 新民主主义革命理论", "sec": "第三节 新民主主义革命的道路和基本经验", "q": "中国共产党在民主革命中战胜敌人的三大法宝是（    ）。", "opts": ["A. 土地革命、党的建设、武装斗争", "B. 统一战线、武装斗争、党的建设", "C. 武装斗争、土地革命、统一战线", "D. 理论联系实际、密切联系群众、批评与自我批评"], "ans": "B"}, {"id": 35, "orig": "原32-1", "ch": "第三章", "chName": "第三章 社会主义改造理论", "sec": "第一节 从新民主主义到社会主义的转变", "q": "在新民主主义社会时期，随着土地改革的基本完成，（    ）成为我国社会的主要矛盾。", "opts": ["A. 地主阶级和农民阶级的矛盾", "B. 工人阶级和资产阶级的矛盾", "C. 封建主义和人民大众的矛盾", "D. 帝国主义和中华民族的矛盾"], "ans": "B"}, {"id": 36, "orig": "原33", "ch": "第三章", "chName": "第三章 社会主义改造理论", "sec": "第一节 从新民主主义到社会主义的转变", "q": "1953年6月，毛泽东在中央政治局会议上正式提出了从新民主主义社会向社会主义社会转变的（    ）。", "opts": ["A. 土地革命的总路线", "B. 过渡时期的总路线", "C. 无产阶级专政下继续革命的理论", "D. 社会主义初级阶段的基本路线"], "ans": "B"}, {"id": 37, "orig": "原34", "ch": "第三章", "chName": "第三章 社会主义改造理论", "sec": "第一节 从新民主主义到社会主义的转变", "q": "党在过渡时期的总路线是（    ）。", "opts": ["A. 推翻“三座大山”", "B. “一化三改”", "C. “一个中心、两个基本点”", "D. 多快好省地建设社会主义"], "ans": "B"}, {"id": 38, "orig": "原35", "ch": "第三章", "chName": "第三章 社会主义改造理论", "sec": "第一节 从新民主主义到社会主义的转变", "q": "党在过渡时期的总路线中，可以比喻为鸟的“主体”的是（    ）。", "opts": ["A. 国家的社会主义工业化", "B. 私营经济的国有化", "C. 个体农业的集体化", "D. 对个体农业、手工业和资本主义工商业的社会主义改造"], "ans": "A"}, {"id": 39, "orig": "原32-2", "ch": "第三章", "chName": "第三章 社会主义改造理论", "sec": "第二节 社会主义改造道路和历史经验", "q": "我国在农业的社会主义改造过程中所办的初级农业生产合作社的性质属于（    ）。", "opts": ["A. 社会主义性质", "B. 半社会主义性质", "C. 社会主义萌芽性质", "D. 非社会主义性质"], "ans": "B"}, {"id": 40, "orig": "原36", "ch": "第三章", "chName": "第三章 社会主义改造理论", "sec": "第二节 社会主义改造道路和历史经验", "q": "中国共产党对农业、手工业实行社会主义改造的方针是（    ）。", "opts": ["A. 趁热打铁、积极领导", "B. 自愿互利、国家帮助", "C. 积极领导、稳步前进", "D. 国家帮助、典型示范"], "ans": "C"}, {"id": 41, "orig": "原37", "ch": "第三章", "chName": "第三章 社会主义改造理论", "sec": "第二节 社会主义改造道路和历史经验", "q": "中国共产党对个体农业进行社会主义改造的原则不包括（    ）。", "opts": ["A. 自愿互利", "B. 典型示范", "C. 循序渐进", "D. 国家帮助"], "ans": "C"}, {"id": 42, "orig": "原38", "ch": "第三章", "chName": "第三章 社会主义改造理论", "sec": "第二节 社会主义改造道路和历史经验", "q": "中国共产党对个体农业进行社会主义改造采取（    ）的步骤。", "opts": ["A. 自愿互利", "B. 典型示范", "C. 循序渐进", "D. 国家帮助"], "ans": "C"}, {"id": 43, "orig": "原39", "ch": "第三章", "chName": "第三章 社会主义改造理论", "sec": "第二节 社会主义改造道路和历史经验", "q": "我国对资本主义工商业的改造采取了从低级到高级的国家资本主义的过渡形式，其高级形式是（    ）。", "opts": ["A. 统购包销", "B. 委托加工、计划订货", "C. 经销代销", "D. 公私合营"], "ans": "D"}, {"id": 44, "orig": "原40", "ch": "第三章", "chName": "第三章 社会主义改造理论", "sec": "第二节 社会主义改造道路和历史经验", "q": "关于我国对资本主义工商业的社会主义改造道路，以下说法错误的是（    ）。", "opts": ["A. 用和平赎买的方法改造资本主义工商业，由国家向资本家支付一笔巨额补偿资金", "B. 采取从低级到高级的国家资本主义的过渡形式", "C. 把资本主义工商业者改造成自食其力的社会主义劳动者", "D. 对企业的改造和对人的改造相结合，改造资本家个人与消灭他们所属的资产阶级相结合"], "ans": "A"}, {"id": 45, "orig": "原41", "ch": "第三章", "chName": "第三章 社会主义改造理论", "sec": "第二节 社会主义改造道路和历史经验", "q": "在进行社会主义改造、向社会主义过渡的进程中，中国共产党积累了丰富的历史经验，这些历史经验不包括（    ）。", "opts": ["A. 坚持社会主义工业化建设与社会主义改造同时并举", "B. 采取积极引导、逐步过渡的方式", "C. 追求纯粹的社会主义经济成分，坚持公有制的基本实现形式", "D. 用和平方法进行改造"], "ans": "C"}, {"id": 46, "orig": "原42", "ch": "第三章", "chName": "第三章 社会主义改造理论", "sec": "第二节 社会主义改造道路和历史经验", "q": "我国的社会主义改造取得了历史性胜利的同时，也出现了一些失误和偏差，以下说法对失误和偏差理解不正确的是（    ）。", "opts": ["A. 改造要求过急，工作过粗，改变过快，形式也过于简单划一", "B. 对一部分工商业者的使用和处理不很适当", "C. 指导思想上急于求成、不够谨慎以及工作方法过于简单等因素导致出现这些问题", "D. 这些失误和偏差使得我国社会主义改造的意义大打折扣"], "ans": "D"}, {"id": 47, "orig": "原43", "ch": "第四章", "chName": "第四章 社会主义建设道路初步探索的理论成果", "sec": "第一节 初步探索的重要理论成果", "q": "（    ）标志着党探索中国社会主义建设道路的良好开端。", "opts": ["A. 《关于正确处理人民内部矛盾的问题》", "B. 《论十大关系》", "C. 社会主义改造的基本完成", "D. 1956年中共八大的召开"], "ans": "B"}, {"id": 48, "orig": "原44", "ch": "第四章", "chName": "第四章 社会主义建设道路初步探索的理论成果", "sec": "第一节 初步探索的重要理论成果", "q": "1956年4月和5月，毛泽东作了《论十大关系》的报告，“十大关系”所围绕的基本方针是（    ）。", "opts": ["A. 集中力量向科学进军", "B. 调动一切积极因素为社会主义事业服务", "C. 既反保守又反冒进，在综合平衡中稳步前进", "D. 正确处理人民内部矛盾"], "ans": "B"}, {"id": 49, "orig": "原45", "ch": "第四章", "chName": "第四章 社会主义建设道路初步探索的理论成果", "sec": "第一节 初步探索的重要理论成果", "q": "毛泽东在《论十大关系》中论述的第一大关系，是（    ）。", "opts": ["A. 沿海工业和内地工业的关系", "B. 重工业、轻工业和农业的关系", "C. 经济建设和国防建设的关系", "D. 革命和反革命的关系"], "ans": "B"}, {"id": 50, "orig": "原46", "ch": "第四章", "chName": "第四章 社会主义建设道路初步探索的理论成果", "sec": "第一节 初步探索的重要理论成果", "q": "关于社会主义社会的基本矛盾，毛泽东指出社会主义社会基本矛盾运动具有（    ）的特点。", "opts": ["A. 基本适应", "B. 基本矛盾", "C. 相互转化", "D. 又相适应又相矛盾"], "ans": "D"}, {"id": 51, "orig": "原47", "ch": "第四章", "chName": "第四章 社会主义建设道路初步探索的理论成果", "sec": "第一节 初步探索的重要理论成果", "q": "毛泽东论述了正确处理两类不同性质社会矛盾的基本方法，以下说法错误的是（    ）。", "opts": ["A. 两类矛盾的性质不同，解决的方法也不同", "B. 用专政的方法解决敌我矛盾", "C. 用民主的方法解决人民内部矛盾", "D. 所谓民主方法，就是投票的方法"], "ans": "D"}, {"id": 52, "orig": "原48", "ch": "第四章", "chName": "第四章 社会主义建设道路初步探索的理论成果", "sec": "第一节 初步探索的重要理论成果", "q": "走中国工业化道路，必须采取正确的经济建设方针。党的八大提出了（    ）的方针。", "opts": ["A. 以经济建设为中心的方针", "B. 以阶级斗争为中心的方针", "C. 既反保守又反冒进、在综合平衡中稳步前进的方针", "D. 统筹兼顾的方针"], "ans": "C"}, {"id": 53, "orig": "原50", "ch": "第五章", "chName": "第五章 中国特色社会主义理论体系的形成发展", "sec": "第二节 中国特色社会主义理论体系形成发展过程", "q": "中国特色社会主义理论体系形成发展经历了四个时期，其中跨世纪发展阶段形成的理论是（    ）。", "opts": ["A. 邓小平理论", "B. “三个代表”重要思想", "C. 科学发展观", "D. 习近平新时代中国特色社会主义思想"], "ans": "B"}, {"id": 54, "orig": "原51", "ch": "第五章", "chName": "第五章 中国特色社会主义理论体系的形成发展", "sec": "第二节 中国特色社会主义理论体系形成发展过程", "q": "中国特色社会主义理论体系形成发展经历了四个时期，其中在新世纪新阶段形成的理论是（    ）。", "opts": ["A. 邓小平理论", "B. “三个代表”重要思想", "C. 科学发展观", "D. 习近平新时代中国特色社会主义思想"], "ans": "C"}, {"id": 55, "orig": "原52", "ch": "第五章", "chName": "第五章 中国特色社会主义理论体系的形成发展", "sec": "第二节 中国特色社会主义理论体系形成发展过程", "q": "中国特色社会主义理论体系形成发展经历了四个时期，其中在新时代的新篇章是（    ）。", "opts": ["A. 邓小平理论", "B. “三个代表”重要思想", "C. 科学发展观", "D. 习近平新时代中国特色社会主义思想"], "ans": "D"}, {"id": 56, "orig": "原53", "ch": "第五章", "chName": "第五章 中国特色社会主义理论体系的形成发展", "sec": "第二节 中国特色社会主义理论体系形成发展过程", "q": "党的（    ）郑重地把邓小平理论同马克思列宁主义、毛泽东思想一起，确立为我党的指导思想。", "opts": ["A. 十五大", "B. 十六大", "C. 十八大", "D. 十九大"], "ans": "A"}, {"id": 57, "orig": "原54", "ch": "第五章", "chName": "第五章 中国特色社会主义理论体系的形成发展", "sec": "第二节 中国特色社会主义理论体系形成发展过程", "q": "党的（    ）郑重地把“三个代表”重要思想同马克思列宁主义、毛泽东思想和邓小平理论一起，确立为我党的指导思想。", "opts": ["A. 十五大", "B. 十六大", "C. 十八大", "D. 十九大"], "ans": "B"}, {"id": 58, "orig": "原55", "ch": "第五章", "chName": "第五章 中国特色社会主义理论体系的形成发展", "sec": "第二节 中国特色社会主义理论体系形成发展过程", "q": "党的（    ）郑重地把科学发展观同马克思列宁主义、毛泽东思想、邓小平理论和“三个代表”重要思想一起，确立为我党的指导思想。", "opts": ["A. 十五大", "B. 十六大", "C. 十八大", "D. 十九大"], "ans": "C"}, {"id": 59, "orig": "原56", "ch": "第五章", "chName": "第五章 中国特色社会主义理论体系的形成发展", "sec": "第二节 中国特色社会主义理论体系形成发展过程", "q": "党的（    ）郑重地把习近平新时代中国特色社会主义思想同马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想和科学发展观一起，确立为我党的指导思想。", "opts": ["A. 十五大", "B. 十六大", "C. 十八大", "D. 十九大"], "ans": "D"}, {"id": 60, "orig": "原49", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第一节 邓小平理论首要的基本的理论问题和精髓", "q": "邓小平曾指出：“社会主义不是少数人富起来、大多数人穷，不是那个样子。社会主义最大的优越性就是（    ），这是体现社会主义本质的一个东西。”", "opts": ["A. 生产发展", "B. 生活富裕", "C. 共同富裕", "D. 国家富强"], "ans": "C"}, {"id": 61, "orig": "原57", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第一节 邓小平理论首要的基本的理论问题和精髓", "q": "邓小平理论回答的首要的基本问题是（    ）。", "opts": ["A. 解放思想，实事求是", "B. 改革开放", "C. 建设什么样的党，怎样建设党", "D. 什么是社会主义，怎么建设社会主义"], "ans": "D"}, {"id": 62, "orig": "原58", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第一节 邓小平理论首要的基本的理论问题和精髓", "q": "1992年，南方谈话时，邓小平对社会主义本质的集中概括是（    ）。", "opts": ["A. 第一要坚持社会主义公有制，第二要坚持按劳分配，最终达到共同富裕", "B. 第一是发展生产，第二是共同致富，贫穷不是社会主义", "C. 第一是发展生产，第二是共同富裕，贫穷不是社会主义", "D. 解放生产力，发展生产力，消灭剥削，消除两极分化，最终达到共同富裕"], "ans": "D"}, {"id": 63, "orig": "原86", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第一节 邓小平理论首要的基本的理论问题和精髓", "q": "邓小平对社会主义本质作出的总结性的理论概括是：“社会主义的本质，（    ）”。（注：与原第58题考点重复）", "opts": ["A. 第一要坚持社会主义公有制，第二要坚持按劳分配，最终达到共同富裕", "B. 第一是发展生产，第二是共同致富，贫穷不是社会主义", "C. 第一是发展生产，第二是共同富裕，贫穷不是社会主义", "D. 是解放生产力，发展生产力，消灭剥削，消除两极分化，最终达到共同富裕"], "ans": "D", "dup": true}, {"id": 64, "orig": "原59", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第一节 邓小平理论首要的基本的理论问题和精髓", "q": "下列对邓小平社会主义本质的理解中，不正确的是（    ）。", "opts": ["A. 这一概括包括了社会主义社会的生产力问题，突出强调了生产力在社会主义社会发展中的重要地位", "B. 这一概括从发展目标角度认识和把握社会主义本质", "C. 这一概括坚持了科学社会主义的基本原则，又赋予其鲜明的时代特点", "D. 这一概括没有包括以生产关系为基础的社会关系问题"], "ans": "D"}, {"id": 65, "orig": "原60", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第二节 邓小平理论的主要内容", "q": "我们讲从实际出发建设社会主义，党的十五大强调，最大的实际就是（    ）。", "opts": ["A. 我国现在是世界上人口最多的国家", "B. 我国进行过新民主主义革命", "C. 我国社会主义脱胎于半殖民地半封建社会", "D. 我国现在处于并将长时期处于社会主义初级阶段"], "ans": "D"}, {"id": 66, "orig": "原61", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第二节 邓小平理论的主要内容", "q": "党的十三大提出了党在社会主义初级阶段的基本路线，其中，“以经济建设为中心，坚持四项基本原则，坚持改革开放”是实现党在社会主义初级阶段奋斗目标的基本途径，下列有关“一个中心、两个基本点”的理解错误的是（    ）。", "opts": ["A. “以经济建设为中心”回答了社会主义的根本任务问题", "B. “坚持四项基本原则”回答了解放和发展生产力的政治保证问题", "C. “坚持改革开放”回答了社会主义的发展动力和外部条件问题", "D. 以经济建设为中心是兴国之要，四项基本原则是强国之路，改革开放是立国之本"], "ans": "D"}, {"id": 67, "orig": "原62", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第二节 邓小平理论的主要内容", "q": "以下对邓小平关于社会主义根本任务理论的理解，有误的是（    ）。", "opts": ["A. 社会主义的根本任务是发展生产力，这是总结经验教训和分析社会主要矛盾得出的结论", "B. 中国解决所有问题的关键是要靠自己的发展，发展才是硬道理", "C. 生产关系是社会发展的最根本的决定性因素，马克思主义高度重视生产关系", "D. 中国要发展，离不开科学技术，科学技术是第一生产力"], "ans": "C"}, {"id": 68, "orig": "原85", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第二节 邓小平理论的主要内容", "q": "关于社会主义根本任务的理论，以下理解有误的是（    ）。（注：与原第62题考点重复）", "opts": ["A. 社会主义的根本任务是发展生产力，这是总结经验教训和分析社会主要矛盾得出的结论", "B. 中国解决所有问题的关键是要靠自己的发展，发展才是硬道理", "C. 生产关系是社会发展的最根本的决定性因素，马克思主义高度重视生产关系", "D. 中国要发展，离不开科学技术，科学技术是第一生产力"], "ans": "C", "dup": true}, {"id": 69, "orig": "原63", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第二节 邓小平理论的主要内容", "q": "根据邓小平的“三步走”发展战略，第一步是（    ）。", "opts": ["A. 解决人民温饱问题", "B. 基本实现现代化", "C. 达到小康水平", "D. 实现共同富裕"], "ans": "A"}, {"id": 70, "orig": "原64", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第二节 邓小平理论的主要内容", "q": "邓小平曾指出：“改革是中国的第二次革命。”对这句话理解，错误的是（    ）。", "opts": ["A. 改革是为了扫除发展生产力的障碍，在这个意义上，改革和过去的革命一样", "B. 革命是解放生产力，改革也是解放生产力", "C. 改革只是对原有经济体制细枝末节的修补，因而不是一个阶级推翻另一个阶级那种原有意义上的革命", "D. 改革不是也不允许否定和抛弃社会主义基本制度，而是社会主义制度的自我完善和发展"], "ans": "C"}, {"id": 71, "orig": "原65", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第二节 邓小平理论的主要内容", "q": "以下不属于邓小平“两手抓，两手都要硬”思想的是（    ）。", "opts": ["A. 一手抓物质文明，一手抓精神文明", "B. 一手抓建设，一手抓法制", "C. 一手抓改革开放，一手抓惩治腐败", "D. 一手抓革命，一手抓生产"], "ans": "D"}, {"id": 72, "orig": "原66", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第二节 邓小平理论的主要内容", "q": "加强组织建设是党的建设的重要环节，（    ）是党的根本组织制度和领导制度，是最便利、最合理的制度。", "opts": ["A. 人民代表大会制度", "B. 集体领导下的个人分工负责制", "C. 集体领导、民主集中、个别酝酿、会议决定的原则", "D. 民主集中制"], "ans": "D"}, {"id": 73, "orig": "原67", "ch": "第六章", "chName": "第六章 邓小平理论", "sec": "第二节 邓小平理论的主要内容", "q": "邓小平理论的主要内容不包括（    ）。", "opts": ["A. 党的建设理论", "B. 建立社会主义市场经济体制", "C. 社会主义根本任务和发展战略理论", "D. 社会主义初级阶段理论和党的基本路线"], "ans": "B"}, {"id": 74, "orig": "原68", "ch": "第七章", "chName": "第七章 “三个代表”重要思想", "sec": "第一节 “三个代表”重要思想的核心观点", "q": "2000年6月9日，江泽民在全国党校工作会议上第一次指出，“三个代表”重要思想所要回答和解决的正是（    ）的重大问题。", "opts": ["A. “什么是社会主义、怎样建设社会主义”", "B. “实现什么样的发展、怎样发展”", "C. “建设什么样的党、怎样建设党”", "D. “新时代坚持和发展什么样的中国特色社会主义、怎样坚持和发展中国特色社会主义”"], "ans": "C"}, {"id": 75, "orig": "原69", "ch": "第七章", "chName": "第七章 “三个代表”重要思想", "sec": "第一节 “三个代表”重要思想的核心观点", "q": "（    ）是先进生产力的开拓者，在改革开放和现代化建设中有着特殊重要的作用。", "opts": ["A. 工人", "B. 农民", "C. 知识分子", "D. 新的社会阶层"], "ans": "C"}, {"id": 76, "orig": "原87", "ch": "第七章", "chName": "第七章 “三个代表”重要思想", "sec": "第一节 “三个代表”重要思想的核心观点", "q": "关于“三个代表”重要思想的核心观点，以下表述不正确的是（    ）。", "opts": ["A. 始终代表中国先进生产力的发展要求", "B. 始终代表中国先进文化的前进方向", "C. 始终代表中国最广大人民的根本利益", "D. 始终代表中华民族的发展方向"], "ans": "D"}, {"id": 77, "orig": "原84", "ch": "第七章", "chName": "第七章 “三个代表”重要思想", "sec": "第二节 “三个代表”重要思想的主要内容", "q": "党执政兴国的第一要务是（    ）。", "opts": ["A. 改革", "B. 稳定", "C. 和谐", "D. 发展"], "ans": "D"}, {"id": 78, "orig": "原70", "ch": "第七章", "chName": "第七章 “三个代表”重要思想", "sec": "第二节 “三个代表”重要思想的主要内容", "q": "发展要善于抓住机遇，珍惜机遇，用好机遇，（    ）深刻分析了党和国家面临的新形势，敏锐地指出，纵观全局，21世纪头二十年，对我国来说，是一个必须紧紧抓住并且可以大有作为的重要战略机遇期。", "opts": ["A. 邓小平", "B. 江泽民", "C. 胡锦涛", "D. 习近平"], "ans": "B"}, {"id": 79, "orig": "原71", "ch": "第七章", "chName": "第七章 “三个代表”重要思想", "sec": "第二节 “三个代表”重要思想的主要内容", "q": "在建立什么样的经济体制问题上，江泽民根据邓小平南方谈话精神，明确提出使用“社会主义市场经济体制”这个提法，党的（    ）正式把建立社会主义市场经济体制确立为我国经济体制改革的目标。", "opts": ["A. 十三大", "B. 十四大", "C. 十五大", "D. 十六大"], "ans": "B"}, {"id": 80, "orig": "原72", "ch": "第七章", "chName": "第七章 “三个代表”重要思想", "sec": "第二节 “三个代表”重要思想的主要内容", "q": "党的十五届五中全会提出，从新世纪（原题作“新世界”）开始，我国将进入（    ）、加快推进社会主义现代化的新的发展阶段。", "opts": ["A. 实现人民共同富裕", "B. 全面建设小康社会", "C. 建设总体性小康", "D. 解决人民温饱"], "ans": "B"}, {"id": 81, "orig": "原73", "ch": "第七章", "chName": "第七章 “三个代表”重要思想", "sec": "第二节 “三个代表”重要思想的主要内容", "q": "我国社会主义政治文明区别于资本主义政治文明的本质特征是（    ）。", "opts": ["A. 坚持党的领导、人民当家作主和依法治国的有机统一", "B. 坚持四项基本原则", "C. 坚持推进政治体制改革", "D. 坚持决策的科学化民主化"], "ans": "A"}, {"id": 82, "orig": "原74", "ch": "第七章", "chName": "第七章 “三个代表”重要思想", "sec": "第二节 “三个代表”重要思想的主要内容", "q": "我们党的最大政治优势是（    ），党执政后的最大危险是（    ）。", "opts": ["A. 全心全意为人民服务  脱离群众", "B. 密切联系群众  腐败", "C. 密切联系群众  脱离群众", "D. 执政能力强  腐败"], "ans": "C"}, {"id": 83, "orig": "原75", "ch": "第八章", "chName": "第八章 科学发展观", "sec": "第一节 科学发展观的科学内涵", "q": "科学发展观创造性地回答了新形势下（    ）的重大问题。", "opts": ["A. 什么是社会主义、怎样建设社会主义", "B. 实现什么样的发展、怎样发展", "C. 建设什么样的党、怎样建设党", "D. 新时代坚持和发展什么样的中国特色社会主义、怎样坚持和发展中国特色社会主义"], "ans": "B"}, {"id": 84, "orig": "原76", "ch": "第八章", "chName": "第八章 科学发展观", "sec": "第一节 科学发展观的科学内涵", "q": "下列关于科学发展观的科学内涵的表述，正确的是（    ）。", "opts": ["A. 推动经济社会发展是科学发展观的核心立场，以人为本是科学发展观的第一要义", "B. 以人为本是科学发展观的核心立场，全面协调可持续是科学发展观的基本要求", "C. 以人为本是科学发展观的第一要义，统筹兼顾是科学发展观的基本要求", "D. 推动经济社会发展是科学发展观的核心立场，全面协调可持续是科学发展观的基本要求"], "ans": "B"}, {"id": 85, "orig": "原77", "ch": "第八章", "chName": "第八章 科学发展观", "sec": "第一节 科学发展观的科学内涵", "q": "（    ）是科学发展观的核心立场，集中体现了马克思主义的基本原理，体现了我们党全心全意为人民服务的根本宗旨。", "opts": ["A. 推动经济社会发展", "B. 以人为本", "C. 全面协调可持续", "D. 统筹兼顾"], "ans": "B"}, {"id": 86, "orig": "原78", "ch": "第八章", "chName": "第八章 科学发展观", "sec": "第二节 科学发展观的主要内容", "q": "（    ）在深刻分析科学技术对于发展的重要作用和当今世界科技发展趋势的基础上，提出了建设创新型国家的重大战略思想。", "opts": ["A. 邓小平", "B. 江泽民", "C. 胡锦涛", "D. 习近平"], "ans": "C"}, {"id": 87, "orig": "原79", "ch": "第八章", "chName": "第八章 科学发展观", "sec": "第二节 科学发展观的主要内容", "q": "推动经济持续健康发展，必须坚持以科学发展为主题，以（    ）为主线。", "opts": ["A. 加快转变经济发展方式", "B. 发展社会主义民主政治", "C. 推进社会主义文化强国建设", "D. 构建社会主义和谐社会"], "ans": "A"}, {"id": 88, "orig": "原80", "ch": "第八章", "chName": "第八章 科学发展观", "sec": "第二节 科学发展观的主要内容", "q": "2011年，党的十七届六中全会提出建设社会主义（    ），这是我们党把握时代和形势发展变化，积极回应各族人民精神文化需求作出的重大战略决策。", "opts": ["A. 教育强国", "B. 科技强国", "C. 人才强国", "D. 文化强国"], "ans": "D"}, {"id": 89, "orig": "原81", "ch": "第八章", "chName": "第八章 科学发展观", "sec": "第二节 科学发展观的主要内容", "q": "建设生态文明，实质上就是要建设以资源环境承载力为基础、以自然规律为准则、以可持续发展为目标的（    ）。", "opts": ["A. 低碳经济、循环经济", "B. 环境友好型社会", "C. 资源节约型社会", "D. 资源节约型、环境友好型社会"], "ans": "D"}, {"id": 90, "orig": "原82", "ch": "第八章", "chName": "第八章 科学发展观", "sec": "第二节 科学发展观的主要内容", "q": "以下选项中，不属于构建社会主义和谐社会总要求的是（    ）。", "opts": ["A. 民主法治、公平正义", "B. 和平发展、民主自由", "C. 诚信友爱、充满活力", "D. 安定有序、人与自然和谐相处"], "ans": "B"}, {"id": 91, "orig": "原83", "ch": "第八章", "chName": "第八章 科学发展观", "sec": "第二节 科学发展观的主要内容", "q": "以下不属于科学发展观主要内容的是（    ）。", "opts": ["A. 全面提高党的建设科学化水平", "B. 推进生态文明建设", "C. 建设社会主义政治文明", "D. 推进社会主义文化强国建设"], "ans": "C"}];
+let state = {
+  chapter: 'ALL',
+  shuffle: false,
+  dedup: false,
+  study: false,
+  wrongMode: false,
+  idx: 0,
+  list: [],
+  records: JSON.parse(localStorage.getItem('maogai_records') || '{}'),
+  wrongs: JSON.parse(localStorage.getItem('maogai_wrongs') || '[]')
+};
+
+function save() {
+  localStorage.setItem('maogai_records', JSON.stringify(state.records));
+  localStorage.setItem('maogai_wrongs', JSON.stringify(state.wrongs));
+  document.getElementById('wrongCount').textContent = state.wrongs.length;
+}
+
+function applyFilter() {
+  state.chapter = document.getElementById('chapterSel').value;
+  let arr = ALL_Q.slice();
+  if (state.wrongMode) {
+    arr = arr.filter(q => state.wrongs.includes(q.id));
+  } else if (state.chapter !== 'ALL') {
+    arr = arr.filter(q => q.ch === state.chapter);
+  }
+  if (state.dedup) {
+    arr = arr.filter(q => !q.dup);
+  }
+  if (state.shuffle) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  }
+  state.list = arr;
+  state.idx = 0;
+  render();
+}
+
+function render() {
+  save();
+  const main = document.getElementById('mainArea');
+  const total = state.list.length;
+  if (total === 0) {
+    main.innerHTML = '<div class="card empty">当前列表没有题目 🎉<br><br>如果是错题本为空，说明还没有错题！</div>';
+    document.getElementById('idxText').textContent = '0/0';
+    document.getElementById('progFill').style.width = '0%';
+    document.getElementById('prevBtn').disabled = true;
+    document.getElementById('nextBtn').disabled = true;
+    return;
+  }
+  const q = state.list[state.idx];
+  const rec = state.records[q.id];
+  const showAns = state.study || !!rec;
+
+  let optsHtml = q.opts.map(opt => {
+    const letter = opt[0];
+    let cls = 'opt';
+    if (showAns) {
+      if (letter === q.ans) cls += ' correct';
+      else if (rec && rec === letter && letter !== q.ans) cls += ' wrong';
+    }
+    return `<button class="${cls}" onclick="choose('${letter}')">${opt}</button>`;
+  }).join('');
+
+  let fbHtml = '';
+  if (showAns) {
+    if (state.study && !rec) {
+      fbHtml = `<div class="feedback show ok">正确答案：<strong>${q.ans}</strong></div>`;
+    } else if (rec === q.ans) {
+      fbHtml = `<div class="feedback show ok">回答正确！答案：<strong>${q.ans}</strong></div>`;
+    } else {
+      fbHtml = `<div class="feedback show err">回答错误，你的选择：${rec}，正确答案：<strong>${q.ans}</strong></div>`;
+    }
+  }
+
+  const wrongTag = state.wrongs.includes(q.id)
+    ? `<button class="chip-btn" style="margin-left:auto" onclick="removeWrong(${q.id})">移出错题</button>`
+    : '';
+
+  main.innerHTML = `
+    <div class="card">
+      <div class="meta">
+        <span class="tag">${q.ch}</span>
+        <span class="tag-gray">第 ${q.id} 题 · ${q.orig}</span>
+        ${q.dup ? '<span class="tag-gray">重复题</span>' : ''}
+        ${wrongTag}
+      </div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:6px;">${q.sec}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="opts">${optsHtml}</div>
+      ${fbHtml}
+    </div>
+  `;
+
+  document.getElementById('idxText').textContent = `${state.idx + 1}/${total}`;
+  document.getElementById('progFill').style.width = `${((state.idx + 1) / total) * 100}%`;
+  document.getElementById('prevBtn').disabled = state.idx === 0;
+  document.getElementById('nextBtn').disabled = state.idx === total - 1;
+
+  const doneIds = Object.keys(state.records);
+  const okCount = doneIds.filter(id => {
+    const item = ALL_Q.find(x => x.id == id);
+    return item && state.records[id] === item.ans;
+  }).length;
+  const acc = doneIds.length ? Math.round((okCount / doneIds.length) * 100) : 0;
+  document.getElementById('accText').textContent = `正确率 ${acc}%`;
+}
+
+function choose(letter) {
+  const q = state.list[state.idx];
+  if (state.records[q.id]) return;
+  state.records[q.id] = letter;
+  if (letter !== q.ans) {
+    if (!state.wrongs.includes(q.id)) state.wrongs.push(q.id);
+  }
+  render();
+}
+
+function removeWrong(id) {
+  state.wrongs = state.wrongs.filter(x => x !== id);
+  if (state.wrongMode) {
+    applyFilter();
+  } else {
+    render();
+  }
+}
+
+function move(step) {
+  const next = state.idx + step;
+  if (next >= 0 && next < state.list.length) {
+    state.idx = next;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function toggleStudy() {
+  state.study = !state.study;
+  document.getElementById('studyBtn').classList.toggle('active', state.study);
+  render();
+}
+
+function toggleWrongMode() {
+  state.wrongMode = !state.wrongMode;
+  document.getElementById('wrongBtn').classList.toggle('active', state.wrongMode);
+  applyFilter();
+}
+
+function toggleShuffle() {
+  state.shuffle = !state.shuffle;
+  document.getElementById('shuffleBtn').classList.toggle('active', state.shuffle);
+  applyFilter();
+}
+
+function toggleDedup() {
+  state.dedup = !state.dedup;
+  document.getElementById('dedupBtn').classList.toggle('active', state.dedup);
+  applyFilter();
+}
+
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? '' : 'dark');
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+}
+
+function openSheet() {
+  const grid = document.getElementById('sheetGrid');
+  grid.innerHTML = state.list.map((q, i) => {
+    const rec = state.records[q.id];
+    let cls = 'grid-item';
+    if (i === state.idx) cls += ' cur';
+    if (rec) cls += (rec === q.ans ? ' done-ok' : ' done-err');
+    return `<div class="${cls}" onclick="jump(${i})">${q.id}</div>`;
+  }).join('');
+  document.getElementById('sheetOverlay').classList.add('open');
+}
+
+function closeSheet() {
+  document.getElementById('sheetOverlay').classList.remove('open');
+}
+
+function jump(i) {
+  state.idx = i;
+  closeSheet();
+  render();
+}
+
+function resetProgress() {
+  if (!confirm('确定要清空所有做题记录吗？（错题本会保留）')) return;
+  state.records = {};
+  save();
+  closeSheet();
+  render();
+}
+
+// 支持手机左右滑动切题
+let startX = 0;
+document.addEventListener('touchstart', e => { startX = e.changedTouches[0].screenX; }, {passive: true});
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - startX;
+  if (Math.abs(dx) > 60) {
+    if (dx < 0) move(1);
+    else move(-1);
+  }
+}, {passive: true});
+
+applyFilter();
+</script>
+</body>
+</html>
